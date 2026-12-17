@@ -10,6 +10,8 @@ This fork of [Lakr233/MarkdownView](https://github.com/Lakr233/MarkdownView) low
 - The test that calls `Locale.Language` directly is marked available from iOS 16, so the tests still compile for iOS 15.
 - `MarkdownViewCatalog` builds its SwiftUI catalog on macOS only; on iOS it prints a notice. Its views need iOS 16, and a SwiftPM executable cannot run as an iOS app anyway. The `Example` project remains the iOS demo.
 - `MarkdownViewBenchmark` times each case with `DispatchTime` instead of `ContinuousClock`, which needs iOS 16. Its output format is unchanged.
+- `MarkdownParser(parsesMath:)` can turn math parsing off (it stays on by default). With it off, `$…$`, `$$…$$`, `\(…\)` and `\[…\]` are plain text, and the streamed tail never holds back on them. Spreadsheet formulas need this: upstream renders the `1:` in `=SUM($A$1:$A$10)` as inline math. `MathParsingOptionTests` covers it.
+- swift-collections is required from 1.1.0 instead of 1.7.1, so apps that pin it to 1.1.x can resolve the package. The library only uses `OrderedDictionary`, which 1.1 already has.
 
 ## Behaviour on iOS 15 and Mac Catalyst 15
 

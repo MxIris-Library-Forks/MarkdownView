@@ -12,7 +12,15 @@ public final class MarkdownParser: Sendable {
         }
     }()
 
-    public init() {}
+    /// Whether `$…$`, `$$…$$`, `\(…\)` and `\[…\]` are parsed as math.
+    ///
+    /// Turn it off where dollar signs are ordinary text, such as spreadsheet formulas:
+    /// `=SUM($A$1:$A$10)` would otherwise render `1:` as inline math.
+    public let parsesMath: Bool
+
+    public init(parsesMath: Bool = true) {
+        self.parsesMath = parsesMath
+    }
 
     public struct ParseResult: Sendable {
         public let document: [MarkdownBlockNode]
@@ -26,7 +34,7 @@ public final class MarkdownParser: Sendable {
     }
 
     public func parse(_ markdown: String) -> ParseResult {
-        let triggers = scanMathTriggers(in: markdown)
+        let triggers = parsesMath ? scanMathTriggers(in: markdown) : MathTriggerScan(mayContainDelimitedMath: false, mayContainInlineMath: false)
         let math = (triggers.mayContainDelimitedMath || triggers.mayContainInlineMath) ? MathContext() : nil
         let source = triggers.mayContainDelimitedMath ? (math?.process(markdown) ?? markdown) : markdown
         var blocks = withDocument(for: source) { root -> [MarkdownBlockNode] in

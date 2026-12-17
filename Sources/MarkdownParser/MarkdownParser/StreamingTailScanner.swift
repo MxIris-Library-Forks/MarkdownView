@@ -6,6 +6,8 @@ private func b(_ scalar: Unicode.Scalar) -> UInt8 { UInt8(scalar.value) }
 /// Computes ``MarkdownParser/StreamingTail`` for a document's UTF-8 bytes.
 struct StreamingTailScanner {
     let bytes: UnsafeBufferPointer<UInt8>
+    /// When false, `$`, `$$`, `\(` and `\[` are plain text, as ``MarkdownParser/parsesMath`` reads them.
+    var parsesMath = true
 
     private var count: Int { bytes.count }
     private var unchanged: (keep: Int, suffix: String) { (count, "") }
@@ -40,7 +42,7 @@ struct StreamingTailScanner {
             var i = line.lowerBound
             while i + 1 < line.upperBound {
                 if bytes[i] == b("\\") { i += 2 }
-                else if bytes[i] == b("$"), bytes[i + 1] == b("$") { doubleDollarCount += 1; i += 2 }
+                else if parsesMath, bytes[i] == b("$"), bytes[i + 1] == b("$") { doubleDollarCount += 1; i += 2 }
                 else { i += 1 }
             }
             tailLines.append(line)
@@ -194,14 +196,14 @@ struct StreamingTailScanner {
             case b("\\"):
                 guard index + 1 < end else { keep = index; break scan }
                 var next = index + 1
-                if bytes[next] == b("\\"), next + 1 < end, bytes[next + 1] == b("(") || bytes[next + 1] == b("[") { next += 1 }
+                if parsesMath, bytes[next] == b("\\"), next + 1 < end, bytes[next + 1] == b("(") || bytes[next + 1] == b("[") { next += 1 }
                 let opened = bytes[next]
-                if opened == b("(") || opened == b("[") {
+                if parsesMath, opened == b("(") || opened == b("[") {
                     guard let close = find(b("\\"), then: opened == b("(") ? b(")") : b("]"), from: next + 1, before: end) else { break scan }
                     index = close + 2; continue
                 }
                 index += 2
-            case b("$"):
+            case b("$") where parsesMath:
                 if index + 1 < end, bytes[index + 1] == b("$") {
                     guard let close = find(b("$"), then: b("$"), from: index + 2, before: end) else { break scan }
                     index = close + 2; continue
