@@ -78,6 +78,7 @@ private struct MarkdownViewRepresentable {
     extension MarkdownViewRepresentable: UIViewRepresentable {
         func makeUIView(context _: Context) -> MarkdownTextView { createMarkdownTextView() }
         func updateUIView(_ uiView: MarkdownTextView, context: Context) { updateMarkdownTextView(uiView, coordinator: context.coordinator) }
+        @available(iOS 16.0, macCatalyst 16.0, *)
         func sizeThatFits(_ proposal: ProposedViewSize, uiView: MarkdownTextView, context: Context) -> CGSize? { context.coordinator.sizeThatFits(proposal, for: uiView) }
     }
 #elseif canImport(AppKit)
@@ -123,6 +124,7 @@ final class MarkdownViewCoordinator {
 
     func cancelScheduledApply() { scheduler.cancel(resetCooldown: false) }
 
+    @available(iOS 16.0, macCatalyst 16.0, *)
     func sizeThatFits(_ proposal: ProposedViewSize, for view: MarkdownTextView) -> CGSize? {
         if proposal.width == 0 { return .zero }
         let fittingWidth: CGFloat

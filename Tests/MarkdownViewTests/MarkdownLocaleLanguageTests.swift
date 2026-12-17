@@ -31,6 +31,7 @@ struct MarkdownLocaleLanguageTests {
         RenderProbe.content("placeholder", locale: .init(identifier: identifier)).cachedBodyText(text, theme: .default)
     }
 
+    @available(iOS 16.0, macCatalyst 16.0, *)
     @Test(arguments: [
         ("zh", "zh-Hans"), ("zh_CN", "zh-Hans"), ("zh_SG", "zh-Hans"), ("zh-Hans", "zh-Hans"),
         ("zh-Hans-CN", "zh-Hans"), ("zh-Hans_HK", "zh-Hans"), ("zh_CN@calendar=chinese", "zh-Hans"),

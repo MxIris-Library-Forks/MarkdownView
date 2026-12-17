@@ -1,4 +1,4 @@
-#if os(macOS) || os(iOS)
+#if os(macOS)
     #if os(macOS)
         import AppKit
     #endif
@@ -26,6 +26,6 @@
 #else
     @main
     enum CatalogApp {
-        static func main() { print("MarkdownViewCatalog runs on macOS and iOS only.") }
+        static func main() { print("MarkdownViewCatalog runs on macOS only in this fork.") }
     }
 #endif

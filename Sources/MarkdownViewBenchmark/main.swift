@@ -20,10 +20,9 @@ struct MarkdownViewBenchmark {
         for benchmark in cases {
             let iterations = min(config.iterations, benchmark.iterationLimit ?? .max)
             for _ in 0 ..< config.warmupIterations { benchmark.run(1) }
-            let started = ContinuousClock.now
+            let started = DispatchTime.now().uptimeNanoseconds
             benchmark.run(iterations)
-            let elapsed = ContinuousClock.now - started
-            let total = Double(elapsed.components.seconds) * 1000 + Double(elapsed.components.attoseconds) / 1e15
+            let total = Double(DispatchTime.now().uptimeNanoseconds - started) / 1_000_000
             let avg = total / Double(iterations)
             let op = avg / Double(benchmark.operations)
             let f: (Double) -> String = { String(format: "%.3f", $0) }

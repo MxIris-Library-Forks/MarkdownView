@@ -27,6 +27,7 @@ enum MarkdownContentLocale {
     static func affectsShaping(_ language: String) -> Bool { language != "zh-Hans" && language != "ja" }
 
     /// Folds `zh`/`zh_CN`/`zh_SG` -> `"zh-Hans"` and `zh_TW`/`zh-Hant` -> `"zh-Hant"` while keeping HK/MO/etc. Traditional regions.
+    @available(iOS 16.0, macCatalyst 16.0, *)
     static func normalizedLanguage(_ language: Locale.Language) -> String {
         if language.languageCode == .japanese { return "ja" }
         if language.languageCode == .korean { return "ko" }
@@ -39,7 +40,11 @@ enum MarkdownContentLocale {
 
     private static func preferredCJKLanguageIdentifier(_ locale: Locale) -> String {
         if let cached = cjkLanguageByLocale[locale.identifier] { return cached }
-        let language = normalizedLanguage(locale.language)
+        let language = if #available(iOS 16.0, macCatalyst 16.0, *) {
+            normalizedLanguage(locale.language)
+        } else {
+            normalizedLanguage(localeIdentifier: locale.identifier)
+        }
         cjkLanguageByLocale[locale.identifier] = language
         return language
     }
